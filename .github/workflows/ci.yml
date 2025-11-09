@@ -1,0 +1,41 @@
+# 工作流名称，会显示在 GitHub Actions 页面上
+name: CI
+
+on:
+  # 在 main 分支有 push 时触发
+  push:
+    branches:
+      - main
+  # 在任意分支发起 Pull Request 时触发
+  pull_request:
+
+jobs:
+  # 定义一个名为 test 的 Job
+  test:
+    # 在 GitHub 提供的 Ubuntu 虚拟机环境中运行
+    runs-on: ubuntu-latest
+
+    steps:
+      # 第一步：签出仓库代码到工作目录
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 第二步：安装指定版本的 Python 解释器
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 第三步：安装依赖项
+      - name: Install dependencies
+        run: |
+          # 先升级 pip，保证安装器是最新的
+          python -m pip install --upgrade pip
+          # 根据 requirements.txt 安装运行与测试所需的依赖
+          pip install -r requirements.txt
+
+      # 第四步：运行测试，出现第一个失败就停止
+      - name: Run tests
+        run: |
+          pytest --maxfail=1 --disable-warnings
+
